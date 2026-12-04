@@ -55,3 +55,4 @@ Default branch: `master`. Work on a branch, never on `master`.
 ## Gotchas
 
 - **Moleculer first:** for any structural, broker, transport or service-level change, prefer Moleculer's built-in features (bulkhead, `retryPolicy`, circuit breaker, timeouts, balancer strategies, caching, validators, middlewares, events, streams) over custom code; write custom code only when no built-in fits, and say why in a comment. Check `node_modules/moleculer/src` for the installed version's behaviour.
+- **DRY:** reuse or extend an existing helper, component or pattern of this repo before writing a new block; extract a shared one rather than copying a block a second time; when deduplicating a delicate path, write tests that pin its current behaviour first. Every behaviour change ships with tests that would fail without it.
