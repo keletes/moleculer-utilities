@@ -50,7 +50,7 @@ Source in `src/limits/`.
 
 Same as the other repos: PR titles are Conventional Commits (`pr-title.yml`), `tag.yml` runs `semantic-release` on `master`, which tags `vX.Y.Z`, creates the GitHub release and publishes the package to GitHub Packages; no release commit goes back to `master`, and `package.json` keeps the placeholder version `0.0.0-development`. `fix:` patch, `feat:` minor, `feat!:`/`BREAKING CHANGE:` major (a rename or removal of an export is breaking); `chore:`/`docs:`/`refactor:`/`test:`/`ci:`/`build:` release nothing. The tag workflow needs the org's `DEPLOY_APP_*` secrets and the app installed on this repo. Do not bump the version or push a `v*` tag by hand.
 
-Dependabot (`.github/dependabot.yml`) opens security update PRs only (`open-pull-requests-limit: 0`), titled `fix(deps)` / `chore(deps)` to pass `pr-title.yml`.
+Dependabot (`.github/dependabot.yml`) is security-only (`open-pull-requests-limit: 0`), grouped into one PR per ecosystem (minor and patch; majors separate), titled `fix(deps)` / `chore(deps)` to pass `pr-title.yml`.
 
 Default branch: `master`. Work on a branch, never on `master`.
 
