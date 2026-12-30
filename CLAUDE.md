@@ -21,6 +21,8 @@ REDIS_URL=redis://localhost:6379/15 yarn verify:int   # the store contract again
 
 `implies` maps the action being called to the permission(s) that also allow it (string or array, any one suffices): `Authorizer({ implies: { "drawer.jobStatus": "drawer.draw", "drawer.jobResult": ["drawer.draw", "drawer.view"] } })`. One level only, no transitive chains: write each chain out. It is normalised once at mixin creation and read with own-property lookups, so `__proto__`/`toString` keys grant nothing.
 
+A permission entry may be `"<service>.<rawName>?field=a,b&other=c"` (README). It fails closed: a conditional entry is never the plain permission, and one empty or malformed part voids the whole entry. Split on `&`, `=`, `,` before percent-decoding, so encoded separators stay literal. The hook checks `ctx.params` (`ctx.meta.$params` only when params is a stream).
+
 ## The `ValidateEntity` mixin
 
 `ValidateEntity()` (`src/mixins/validate-entity.ts`) for `moleculer-db`: wraps `this.beforeEntityChange` in `created()` (not a method override: Moleculer methods have no `super`, and this does not depend on mixin order) and, for type `update`, runs `this.validateEntity` on stored + changes (own copy of moleculer-db's `flatten` for `useDotNotation`; ids dropped) after the service's `beforeEntityUpdate`. `_update` itself (write, events, 404) is untouched. `moleculer-db` is an optional peer; tests use its memory adapter and import `../src/mixins`.
