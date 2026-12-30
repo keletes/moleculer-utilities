@@ -14,6 +14,8 @@ import { Limits, LimitExceededError, RateLimitStore, clientIp, PodCpuUsage, Busy
 
 `Authorizer({ whitelist, implies })`: `implies` maps an action to the permission(s) that also allow it, e.g. `{ "drawer.jobStatus": "drawer.draw", "drawer.jobResult": ["drawer.draw", "drawer.view"] }` (any one suffices). One level only: no transitive chains.
 
+A permission in `ctx.meta.authorizer.actions` may carry conditions on the call's arguments: `files.export?format=csv,json&compressed=true` allows `files.export` only when **every** field has one of its listed values (`,` is "or", `&` is "and"). With several entries for one action, any that matches is enough; the plain `files.export` still allows every call. The values checked are `ctx.params`, or `ctx.meta.$params` when `ctx.params` is a stream. They are compared as strings (string, number and boolean values only), and the entry is percent-decoded like a query string (`%2C` is a literal comma, `+` a space). A missing field, any other value, or an empty or malformed condition never matches. An implied permission may carry conditions too, checked against the arguments of the action being called. Do not `cache` an authorized action: Moleculer answers a cache hit before any hook, so neither permissions nor conditions are checked. The check does not see fields changed by later `before` hooks, or multipart form fields (`ctx.meta.$multipart`).
+
 ## `InterNamespace`
 
 `InterNamespace(["other"])` starts one broker per listed namespace; `call("action@other")` goes through it. The middleware also sets `broker.interNamespace(namespace)` (typed through a `ServiceBroker` augmentation; throws `Unknown namespace` for a namespace not listed), which reads the live registry of that namespace:
